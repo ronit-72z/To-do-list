@@ -1,0 +1,913 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>To Do List</title>
+
+    <style>
+      
+/* ==========================
+   GLOBAL RESET
+========================== */
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+:root {
+    --bg-dark: #090611;
+    --bg-purple: #170d2b;
+    --purple: #9333ea;
+    --purple-light: #b56aff;
+    --text: #f5f3ff;
+    --muted: #aaa2bb;
+    --glass: rgba(255,255,255,0.06);
+    --border: rgba(255,255,255,0.10);
+}
+
+/* ==========================
+   BODY
+========================== */
+
+body {
+    min-height: 100vh;
+    font-family: 'Segoe UI', Arial, sans-serif;
+    background:
+        radial-gradient(circle at 15% 15%, #32145c 0%, transparent 35%),
+        radial-gradient(circle at 85% 85%, #241044 0%, transparent 35%),
+        var(--bg-dark);
+
+    color: var(--text);
+    padding: 30px 15px;
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+}
+
+/* ==========================
+   MAIN CONTAINER
+========================== */
+
+.container {
+    width: 100%;
+    max-width: 520px;
+    margin: 35px auto;
+    padding: 30px;
+
+    background: rgba(24, 15, 42, 0.85);
+    backdrop-filter: blur(18px);
+
+    border: 1px solid var(--border);
+    border-radius: 20px;
+
+    box-shadow:
+        0 20px 60px rgba(0,0,0,0.5),
+        0 0 30px rgba(147,51,234,0.08);
+
+    animation: appear 0.6s ease;
+}
+
+@keyframes appear {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* ==========================
+   HEADINGS
+========================== */
+
+h1 {
+    font-size: 30px;
+    font-weight: 750;
+    letter-spacing: -1px;
+    margin-bottom: 7px;
+
+    background: linear-gradient(
+        90deg,
+        #ffffff,
+        #c084fc
+    );
+
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+}
+
+.subtitle {
+    color: var(--muted);
+    font-size: 14px;
+    margin-bottom: 25px;
+}
+
+/* ==========================
+   INPUT FIELDS
+========================== */
+
+input[type="text"] {
+    width: 100%;
+    padding: 13px 15px;
+
+    background: rgba(255,255,255,0.05);
+    color: white;
+
+    border: 1px solid var(--border);
+    border-radius: 10px;
+
+    outline: none;
+    font-size: 14px;
+
+    transition: 0.3s ease;
+}
+
+input[type="text"]::placeholder {
+    color: #81768f;
+}
+
+input[type="text"]:focus {
+    border-color: var(--purple-light);
+
+    box-shadow:
+        0 0 0 3px rgba(147,51,234,0.15),
+        0 0 15px rgba(147,51,234,0.15);
+}
+
+/* SEARCH INPUT */
+
+#searchInput {
+    margin-bottom: 15px;
+}
+
+/* ==========================
+   TASK INPUT
+========================== */
+
+.task-input {
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+}
+
+.task-input input {
+    flex: 1;
+    min-width: 0;
+}
+
+#addBtn {
+    min-width: 85px;
+    height: 44px;
+
+    background: linear-gradient(
+        135deg,
+        #9333ea,
+        #6d28d9
+    );
+
+    color: white;
+    font-weight: 600;
+
+    border: none;
+    border-radius: 10px;
+
+    transition: 0.3s ease;
+}
+
+#addBtn:hover {
+    transform: translateY(-3px);
+
+    box-shadow:
+        0 5px 20px rgba(147,51,234,0.4);
+}
+
+#addBtn:active {
+    transform: scale(0.96);
+}
+
+/* ==========================
+   TASK LIST
+========================== */
+
+#taskList {
+    margin-top: 22px;
+}
+
+#taskList p {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+
+    padding: 13px 12px;
+    margin-bottom: 10px;
+
+    background: var(--glass);
+    border: 1px solid var(--border);
+    border-radius: 11px;
+
+    transition: 0.25s ease;
+}
+
+#taskList p:hover {
+    background: rgba(147,51,234,0.10);
+    border-color: rgba(168,85,247,0.35);
+    transform: translateX(3px);
+}
+
+#taskList span {
+    flex: 1;
+    min-width: 0;
+    overflow-wrap: anywhere;
+    font-size: 14px;
+}
+
+/* ==========================
+   CHECKBOX
+========================== */
+
+#taskList input[type="checkbox"] {
+    width: 17px;
+    height: 17px;
+    flex-shrink: 0;
+    accent-color: #a855f7;
+    cursor: pointer;
+}
+
+/* ==========================
+   ACTION BUTTONS
+========================== */
+
+.task-actions {
+    display: flex;
+    gap: 5px;
+    flex-shrink: 0;
+}
+
+.task-actions button {
+    background: transparent;
+    border: none;
+    font-size: 17px;
+    padding: 5px;
+    border-radius: 7px;
+    cursor: pointer;
+    transition: 0.2s ease;
+}
+
+.task-actions button:hover {
+    background: rgba(168,85,247,0.2);
+    transform: scale(1.15);
+}
+
+/* ==========================
+   INLINE EDIT
+========================== */
+
+.edit-input {
+    flex: 1;
+    min-width: 0;
+    padding: 9px !important;
+
+    background: #211536 !important;
+    color: white !important;
+
+    border: 1px solid #9333ea !important;
+    border-radius: 8px;
+}
+
+/* ==========================
+   PROGRESS SECTION
+========================== */
+
+.progress-section {
+    margin-top: 30px;
+    padding: 18px;
+
+    background: rgba(255,255,255,0.04);
+    border: 1px solid var(--border);
+    border-radius: 13px;
+}
+
+.progress-section h3 {
+    font-size: 17px;
+    margin-bottom: 12px;
+    color: #e9d5ff;
+}
+
+#percentage {
+    font-size: 24px;
+    font-weight: bold;
+    color: #c084fc;
+}
+
+.progress {
+    width: 100%;
+    height: 9px;
+
+    background: #30233f;
+    border-radius: 20px;
+
+    overflow: hidden;
+    margin-top: 12px;
+}
+
+#progressBar {
+    width: 0%;
+    height: 100%;
+
+    background: linear-gradient(
+        90deg,
+        #7e22ce,
+        #c084fc
+    );
+
+    border-radius: 20px;
+
+    transition: width 0.5s ease;
+    box-shadow: 0 0 12px rgba(192,132,252,0.5);
+}
+
+#progressText {
+    margin-top: 10px;
+    color: var(--muted);
+    font-size: 12px;
+}
+
+/* ==========================
+   DELETE MODAL
+========================== */
+
+.modal {
+    display: none;
+
+    position: fixed;
+    inset: 0;
+
+    background: rgba(0,0,0,0.75);
+    backdrop-filter: blur(7px);
+
+    justify-content: center;
+    align-items: center;
+
+    z-index: 999;
+    padding: 15px;
+}
+
+.modal-content {
+    width: 320px;
+    max-width: 100%;
+
+    padding: 28px;
+
+    background: linear-gradient(
+        145deg,
+        #241536,
+        #120b20
+    );
+
+    color: white;
+
+    border: 1px solid rgba(192,132,252,0.25);
+    border-radius: 17px;
+
+    text-align: center;
+
+    box-shadow:
+        0 15px 50px rgba(0,0,0,0.6),
+        0 0 25px rgba(147,51,234,0.15);
+
+    animation: modalAppear 0.25s ease;
+}
+
+@keyframes modalAppear {
+    from {
+        opacity: 0;
+        transform: scale(0.9);
+    }
+    to {
+        opacity: 1;
+        transform: scale(1);
+    }
+}
+
+.modal-content h3 {
+    font-size: 21px;
+    color: #d8b4fe;
+    margin-bottom: 10px;
+}
+
+.modal-content p {
+    color: var(--muted);
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+.modal-buttons {
+    display: flex;
+    justify-content: center;
+    gap: 12px;
+    margin-top: 22px;
+}
+
+.modal-buttons button {
+    padding: 10px 20px;
+    border-radius: 8px;
+    font-weight: 600;
+    transition: 0.25s ease;
+}
+
+#confirmDelete {
+    background: #dc2626;
+    color: white;
+}
+
+#confirmDelete:hover {
+    background: #b91c1c;
+    transform: translateY(-2px);
+}
+
+#cancelDelete {
+    background: #352747;
+    color: white;
+}
+
+#cancelDelete:hover {
+    background: #49335f;
+    transform: translateY(-2px);
+}
+
+/* ==========================
+   TABLET RESPONSIVE
+========================== */
+
+@media (max-width: 768px) {
+
+    body {
+        padding: 20px 15px;
+    }
+
+    .container {
+        max-width: 480px;
+        padding: 25px;
+        margin: 20px auto;
+    }
+
+    h1 {
+        font-size: 27px;
+    }
+
+}
+
+/* ==========================
+   MOBILE RESPONSIVE
+========================== */
+
+@media (max-width: 480px) {
+
+    body {
+        padding: 10px;
+    }
+
+    .container {
+        width: 100%;
+        padding: 19px;
+        margin: 15px auto;
+        border-radius: 15px;
+    }
+
+    h1 {
+        font-size: 25px;
+    }
+
+    .subtitle {
+        font-size: 13px;
+        margin-bottom: 20px;
+    }
+
+    .task-input {
+        gap: 7px;
+    }
+
+    #addBtn {
+        min-width: 70px;
+        font-size: 12px;
+        height: 42px;
+    }
+
+    #taskList p {
+        gap: 7px;
+        padding: 11px 8px;
+    }
+
+    #taskList span {
+        font-size: 13px;
+    }
+
+    .task-actions button {
+        font-size: 15px;
+        padding: 4px;
+    }
+
+    .progress-section {
+        padding: 15px;
+    }
+
+    .modal-content {
+        padding: 22px;
+    }
+
+}
+
+/* ==========================
+   EXTRA SMALL DEVICES
+========================== */
+
+@media (max-width: 350px) {
+
+    .container {
+        padding: 14px;
+    }
+
+    h1 {
+        font-size: 22px;
+    }
+
+    .task-input {
+        gap: 5px;
+    }
+
+    #addBtn {
+        min-width: 60px;
+        padding: 6px;
+        font-size: 11px;
+    }
+
+    #taskList p {
+        gap: 5px;
+    }
+
+    .task-actions button {
+        font-size: 14px;
+    }
+
+    .modal-content {
+        padding: 18px;
+    }
+
+}
+
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1>My Tasks</h1>
+    <p class="subtitle">Organize your day</p>
+
+    <input
+        type="text"
+        id="searchInput"
+        placeholder="🔍 Search tasks..."
+        oninput="searchTasks()"
+    >
+
+    <div class="task-input">
+        <input
+            type="text"
+            id="taskInput"
+            placeholder="Enter a new task..."
+        >
+
+        <button id="addBtn" onclick="Addtasks()">+ Add</button>
+    </div>
+
+    <div id="taskList"></div>
+
+    <!-- PROGRESS SECTION -->
+
+    <div class="progress-section">
+
+        <h3>Your Progress</h3>
+
+        <span id="percentage">0%</span>
+
+        <div class="progress">
+            <div id="progressBar"></div>
+        </div>
+
+        <p id="progressText">0 of 0 tasks completed</p>
+
+    </div>
+
+</div>
+
+<!-- DELETE CONFIRMATION MODAL -->
+
+<div class="modal" id="deleteModal">
+
+    <div class="modal-content">
+
+        <h3>Delete Task?</h3>
+
+        <p>Are you sure you want to delete this task?</p>
+
+        <div class="modal-buttons">
+
+            <button id="cancelDelete" onclick="closeModal()">
+                Cancel
+            </button>
+
+            <button id="confirmDelete" onclick="confirmDeletion()">
+                Delete
+            </button>
+
+        </div>
+
+    </div>
+
+</div>
+
+<script>
+
+const taskInput = document.getElementById("taskInput");
+const addBtn = document.getElementById("addBtn");
+const taskList = document.getElementById("taskList");
+const searchInput = document.getElementById("searchInput");
+
+const progressBar = document.getElementById("progressBar");
+const progressText = document.getElementById("progressText");
+const percentage = document.getElementById("percentage");
+
+const deleteModal = document.getElementById("deleteModal");
+
+let tasks = JSON.parse(localStorage.getItem("Tasks")) || [];
+
+tasks = tasks.map(task =>
+    typeof task === "string"
+        ? { text: task, completed: false }
+        : task
+);
+
+let deleteIndex = null;
+let editIndex = null;
+
+// SAVE TASKS
+
+function saveTasks() {
+    localStorage.setItem("Tasks", JSON.stringify(tasks));
+}
+
+// ADD TASK
+
+function Addtasks() {
+
+    let task = taskInput.value.trim();
+
+    if (task === "") return;
+
+    tasks.push({
+        text: task,
+        completed: false
+    });
+
+    taskInput.value = "";
+
+    saveTasks();
+    renderTasks();
+}
+
+// DISPLAY TASKS
+
+function renderTasks() {
+
+    let searchValue = searchInput.value.toLowerCase();
+
+    taskList.innerHTML = "";
+
+    tasks.forEach((task, index) => {
+
+        if (!task.text.toLowerCase().includes(searchValue)) {
+            return;
+        }
+
+        let p = document.createElement("p");
+
+        let checkbox = document.createElement("input");
+        checkbox.type = "checkbox";
+        checkbox.checked = task.completed;
+
+        checkbox.onchange = () => toggleTask(index);
+
+        p.appendChild(checkbox);
+
+        // INLINE EDIT
+
+        if (editIndex === index) {
+
+            let editInput = document.createElement("input");
+
+            editInput.type = "text";
+            editInput.value = task.text;
+            editInput.className = "edit-input";
+
+            p.appendChild(editInput);
+
+            let saveBtn = document.createElement("button");
+            saveBtn.textContent = "💾";
+            saveBtn.title = "Save";
+
+            saveBtn.onclick = () => saveEdit(index, editInput.value);
+
+            let cancelBtn = document.createElement("button");
+            cancelBtn.textContent = "✖️";
+            cancelBtn.title = "Cancel";
+
+            cancelBtn.onclick = () => {
+                editIndex = null;
+                renderTasks();
+            };
+
+            p.append(saveBtn, cancelBtn);
+
+            taskList.appendChild(p);
+
+            editInput.focus();
+
+            editInput.addEventListener("keydown", function(e) {
+
+                if (e.key === "Enter") {
+                    saveEdit(index, editInput.value);
+                }
+
+                if (e.key === "Escape") {
+                    editIndex = null;
+                    renderTasks();
+                }
+
+            });
+
+            return;
+        }
+
+        // TASK TEXT
+
+        let span = document.createElement("span");
+        span.textContent = task.text;
+
+        if (task.completed) {
+            span.style.textDecoration = "line-through";
+            span.style.color = "gray";
+        }
+
+        p.appendChild(span);
+
+        // EDIT ICON
+
+        let editBtn = document.createElement("button");
+        editBtn.textContent = "✏️";
+        editBtn.title = "Edit";
+
+        editBtn.onclick = () => {
+            editIndex = index;
+            renderTasks();
+        };
+
+        // DELETE ICON
+
+        let deleteBtn = document.createElement("button");
+        deleteBtn.textContent = "🗑️";
+        deleteBtn.title = "Delete";
+
+        deleteBtn.onclick = () => openModal(index);
+
+        let actions = document.createElement("div");
+        actions.className = "task-actions";
+
+        actions.append(editBtn, deleteBtn);
+
+        p.appendChild(actions);
+
+        taskList.appendChild(p);
+
+    });
+
+    updateProgress();
+}
+
+// SEARCH
+
+function searchTasks() {
+    renderTasks();
+}
+
+// OPEN DELETE MODAL
+
+function openModal(index) {
+
+    deleteIndex = index;
+
+    deleteModal.style.display = "flex";
+}
+
+// CLOSE DELETE MODAL
+
+function closeModal() {
+
+    deleteIndex = null;
+
+    deleteModal.style.display = "none";
+}
+
+// CONFIRM DELETE
+
+function confirmDeletion() {
+
+    if (deleteIndex === null) return;
+
+    tasks.splice(deleteIndex, 1);
+
+    deleteIndex = null;
+    editIndex = null;
+
+    saveTasks();
+
+    deleteModal.style.display = "none";
+
+    renderTasks();
+}
+
+// COMPLETE TASK
+
+function toggleTask(index) {
+
+    tasks[index].completed = !tasks[index].completed;
+
+    saveTasks();
+    renderTasks();
+}
+
+// EDIT TASK
+
+function saveEdit(index, updatedTask) {
+
+    updatedTask = updatedTask.trim();
+
+    if (updatedTask === "") return;
+
+    tasks[index].text = updatedTask;
+
+    editIndex = null;
+
+    saveTasks();
+    renderTasks();
+}
+
+// PROGRESS BAR
+
+function updateProgress() {
+
+    let totalTasks = tasks.length;
+
+    let completedTasks = tasks.filter(
+        task => task.completed
+    ).length;
+
+    let percent = totalTasks === 0
+        ? 0
+        : Math.round((completedTasks / totalTasks) * 100);
+
+    progressBar.style.width = percent + "%";
+
+    percentage.textContent = percent + "%";
+
+    progressText.textContent =
+        `${completedTasks} of ${totalTasks} tasks completed`;
+}
+
+// CLOSE MODAL BY CLICKING OUTSIDE
+
+deleteModal.addEventListener("click", function(e) {
+
+    if (e.target === deleteModal) {
+        closeModal();
+    }
+
+});
+
+// INITIAL LOAD
+
+saveTasks();
+renderTasks();
+
+</script>
+
+</body>
+</html>
